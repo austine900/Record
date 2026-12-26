@@ -1,0 +1,26 @@
+name: Record landing page
+on: workflow_dispatch
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node record.js
+      - name: Convert to MP4
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          for f in videos/*.webm; do
+            ffmpeg -i "$f" -pix_fmt yuv420p "${f%.webm}.mp4"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screen-recordings
+          path: videos/*.mp4
+          
